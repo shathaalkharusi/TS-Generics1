@@ -13,8 +13,23 @@
 const API = "https://jsonplaceholder.typicode.com";
 
 // 1. Write the interface Post: userId, id, title, body.
+interface Post{
+   userId:number;
+   id:number;
+   title:string;
+   body:string; 
+}
 
 // 2. Write async function getPost(id: number): Promise<Post>
+async function getPost(id: number): Promise<Post>{
+    const response = await fetch(`${API}/posts/${id}`);
+
+     if (!response.ok) {
+    throw new Error("HTTP " + response.status);
+  }
+
+    return response.json();
+}
 
 const post = await getPost(1);
 

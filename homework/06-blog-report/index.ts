@@ -16,11 +16,64 @@ const API = "https://jsonplaceholder.typicode.com";
 // Mini project: a report about the users of a blog.
 // Steps:
 // 1. Write the interfaces User (id, name) and Post (id, userId, title).
+
+interface User {
+  id: number;
+  name: string;
+}
+
+interface Post {
+  id: number;
+  userId: number;
+  title: string;
+}
+
 // 2. Write getJson<T>.
-// 3. Load "/users" and "/posts" together with Promise.all.
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(API + path);
+
+  if (!response.ok) {
+    throw new Error("HTTP " + response.status);
+  }
+
+  return response.json();
+}
+
 // 4. Write the generic function countBy<T>(items: T[], getKey: (item: T) => number): Record<number, number>
 //    It counts how many items have each key.
+function countBy<T>(
+  items: T[],
+  getKey: (item: T) => number
+): Record<number, number> {
+  const counts: Record<number, number> = {};
+
+  for (const item of items) {
+    const key = getKey(item);
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+
+  return counts;
+}
+
+// 3. Load "/users" and "/posts" together with Promise.all.
 // 5. Use countBy to count the posts of every user (the key is userId).
 // 6. Print the number of users and the number of posts, like: 3 users, 30 posts
 // 7. Print one line for each of the first three users, like: Name: 4 posts
+
+async function loadReport(): Promise<void> {
+  const [users, posts] = await Promise.all([
+    getJson<User[]>("/users"),
+    getJson<Post[]>("/posts")
+  ]);
+
+  const postCounts = countBy(posts, (post) => post.userId);
+
+  console.log(`${users.length} users, ${posts.length} posts`);
+
+  for (const user of users.slice(0, 3)) {
+    console.log(`${user.name}: ${postCounts[user.id] ?? 0} posts`);
+  }
+}
+
+loadReport();
 
